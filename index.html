@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>업무 종합 대시보드</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- 상단 헤더 -->
+<header class="main-header">
+  <div class="header-left">
+    <span class="logo-icon">◈</span>
+    <h1>업무 종합 대시보드</h1>
+  </div>
+  <div class="header-right">
+    <span id="clock" class="clock"></span>
+    <span id="today-date" class="today-date"></span>
+  </div>
+</header>
+
+<!-- 범례 바 -->
+<div class="legend-bar">
+  <span class="legend-title">범례</span>
+  <span class="legend-item"><span class="badge badge-high">🔴 높음</span> 높은 우선순위</span>
+  <span class="legend-item"><span class="badge badge-mid">🟢 보통</span> 보통 우선순위</span>
+  <span class="legend-item"><span class="badge badge-low">🟤 낮음</span> 낮은 우선순위</span>
+  <span class="legend-sep">|</span>
+  <span class="legend-item"><span class="status-box status-inprogress">진행 중</span></span>
+  <span class="legend-item"><span class="status-box status-pending">보류</span></span>
+  <span class="legend-item"><span class="status-box status-done">완료</span></span>
+</div>
+
+<!-- 프로젝트 요약 카드 3개 -->
+<section class="summary-cards">
+  <div class="summary-card card-blue">
+    <div class="card-icon">▶</div>
+    <div class="card-info">
+      <span class="card-label">진행 중</span>
+      <span class="card-count" id="count-inprogress">0</span>
+    </div>
+  </div>
+  <div class="summary-card card-yellow">
+    <div class="card-icon">⏸</div>
+    <div class="card-info">
+      <span class="card-label">보류</span>
+      <span class="card-count" id="count-pending">0</span>
+    </div>
+  </div>
+  <div class="summary-card card-lime">
+    <div class="card-icon">✔</div>
+    <div class="card-info">
+      <span class="card-label">완료</span>
+      <span class="card-count" id="count-done">0</span>
+    </div>
+  </div>
+</section>
+
+<!-- 메인 그리드 -->
+<main class="main-grid">
+
+  <!-- ① 할 일 관리 -->
+  <section class="panel" id="todo-panel">
+    <div class="panel-header">
+      <h2>📋 할 일 관리</h2>
+      <button class="btn-add" onclick="openTodoModal()">+ 추가</button>
+    </div>
+    <div class="todo-filters">
+      <button class="filter-btn active" data-filter="all" onclick="filterTodos(this,'all')">전체</button>
+      <button class="filter-btn" data-filter="high" onclick="filterTodos(this,'high')">🔴 높음</button>
+      <button class="filter-btn" data-filter="mid" onclick="filterTodos(this,'mid')">🟢 보통</button>
+      <button class="filter-btn" data-filter="low" onclick="filterTodos(this,'low')">🟤 낮음</button>
+    </div>
+    <ul class="todo-list" id="todo-list"></ul>
+  </section>
+
+  <!-- ② 캘린더 -->
+  <section class="panel" id="calendar-panel">
+    <div class="panel-header">
+      <h2>📅 업무 일정</h2>
+      <div class="cal-nav">
+        <button onclick="changeMonth(-1)">‹</button>
+        <span id="cal-title"></span>
+        <button onclick="changeMonth(1)">›</button>
+      </div>
+    </div>
+    <div class="calendar-wrap">
+      <div class="cal-weekdays">
+        <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+      </div>
+      <div class="cal-days" id="cal-days"></div>
+    </div>
+    <div class="schedule-list" id="schedule-list"></div>
+  </section>
+
+  <!-- ③ 프로젝트 현황 -->
+  <section class="panel" id="project-panel">
+    <div class="panel-header">
+      <h2>🗂 프로젝트 현황</h2>
+      <button class="btn-add" onclick="openProjectModal()">+ 추가</button>
+    </div>
+    <div class="project-list" id="project-list"></div>
+  </section>
+
+  <!-- ④ 업무 통계 -->
+  <section class="panel" id="stats-panel">
+    <div class="panel-header">
+      <h2>📊 업무 통계</h2>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <span class="stat-num" id="stat-total">0</span>
+        <span class="stat-label">전체 할 일</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num" id="stat-done-todo">0</span>
+        <span class="stat-label">완료된 할 일</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num" id="stat-projects">0</span>
+        <span class="stat-label">전체 프로젝트</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num" id="stat-done-proj">0</span>
+        <span class="stat-label">완료 프로젝트</span>
+      </div>
+    </div>
+    <div class="chart-area">
+      <div class="chart-label">우선순위별 할 일 분포</div>
+      <div class="bar-chart" id="bar-chart"></div>
+      <div class="donut-wrap">
+        <canvas id="donut-canvas" width="180" height="180"></canvas>
+        <div class="donut-legend" id="donut-legend"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- 푸터 (제작자 프로필) -->
+<footer class="main-footer">
+  <div class="profile-card">
+    <span class="profile-avatar">◉</span>
+    <div class="profile-info">
+      <span class="profile-name">최다은</span>
+      <span class="profile-id">학번: 202502937</span>
+    </div>
+    <span class="profile-tag">업무 종합 대시보드 제작자</span>
+  </div>
+</footer>
+
+<!-- 할 일 추가 모달 -->
+<div class="modal-overlay" id="todo-modal" onclick="closeModal('todo-modal')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3>할 일 추가</h3>
+    <input type="text" id="todo-title" placeholder="할 일 제목" class="modal-input" />
+    <select id="todo-priority" class="modal-input">
+      <option value="high">🔴 높음</option>
+      <option value="mid" selected>🟢 보통</option>
+      <option value="low">🟤 낮음</option>
+    </select>
+    <input type="date" id="todo-due" class="modal-input" />
+    <div class="modal-buttons">
+      <button class="btn-cancel" onclick="closeModal('todo-modal')">취소</button>
+      <button class="btn-confirm" onclick="addTodo()">추가</button>
+    </div>
+  </div>
+</div>
+
+<!-- 프로젝트 추가 모달 -->
+<div class="modal-overlay" id="project-modal" onclick="closeModal('project-modal')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3>프로젝트 추가</h3>
+    <input type="text" id="proj-name" placeholder="프로젝트명" class="modal-input" />
+    <select id="proj-status" class="modal-input">
+      <option value="inprogress">진행 중</option>
+      <option value="pending">보류</option>
+      <option value="done">완료</option>
+    </select>
+    <input type="number" id="proj-progress" placeholder="진행률 (0-100)" class="modal-input" min="0" max="100" />
+    <div class="modal-buttons">
+      <button class="btn-cancel" onclick="closeModal('project-modal')">취소</button>
+      <button class="btn-confirm" onclick="addProject()">추가</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

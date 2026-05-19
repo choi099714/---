@@ -1,0 +1,15 @@
+GitHub 저장소 URL
+==================
+
+아래 URL에 대시보드 파일이 업로드되어 있습니다:
+
+GitHub Repository: https://github.com/[username]/dashboard-202502937
+
+※ 실제 GitHub 저장소를 생성한 후 위 URL을 해당 저장소 주소로 교체하세요.
+
+제작자 정보
+-----------
+이름   : 최다은
+학번   : 202502937
+파일   : index.html, style.css, script.js
+설명   : HTML/CSS/JS 3파일 구성 업무 종합 대시보드
